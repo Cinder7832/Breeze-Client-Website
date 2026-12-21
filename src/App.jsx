@@ -8,7 +8,6 @@ import {
   History,
   Search,
   Snowflake,
-  Sparkles,
   X,
 } from 'lucide-react'
 import { siteConfig, versions } from './siteData'
@@ -510,6 +509,26 @@ function Hero({
   )
 }
 
+// The Breeze app's "Latest" sparkle (a large and a small star), the same drawing as in the client.
+function LatestSparkle() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="12"
+      height="12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.15"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" />
+      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" />
+    </svg>
+  )
+}
+
 function VersionCard({ release, delay = 0 }) {
   const [expanded, setExpanded] = useState(false)
   const visibleSections = release.sections.slice(0, 2)
@@ -529,7 +548,7 @@ function VersionCard({ release, delay = 0 }) {
               {release.label.toLowerCase() === 'unsupported' ? (
                 <CircleAlert size={12} />
               ) : (
-                <Sparkles size={12} />
+                <LatestSparkle />
               )}
               {release.label}
             </span>
