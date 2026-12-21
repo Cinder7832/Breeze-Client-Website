@@ -298,10 +298,17 @@ button {
   padding: 6px;
   border: 0;
   border-radius: 12px;
-  background: var(--nxFloatingSurfaceBg);
-  box-shadow: var(--nxMenuSurfaceShadow);
-  backdrop-filter: var(--nxFloatingSurfaceBlur);
-  -webkit-backdrop-filter: var(--nxFloatingSurfaceBlur);
+  /* Above the header lights. Nearly solid: a blur inside the already-blurred header has nothing
+     to blur, so a see-through fill only let the lights and page show through muddily. */
+  z-index: 3;
+  /* The header's own fill on a solid version of what shows through it up here: the page with
+     the violet glow, so the menu reads as the same violet-grey as the bar. */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .065), rgba(255, 255, 255, .035)),
+    rgb(18, 18, 34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .06),
+    var(--nxMenuSurfaceShadow);
   opacity: 0;
   pointer-events: none;
   transform: translateY(-4px);
