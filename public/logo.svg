@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -38.5 250 250" width="1024" height="1024">
+  <defs>
+    <linearGradient id="breeze-mark" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="120" y2="140">
+      <stop offset="0" stop-color="#9A82F0"/>
+      <stop offset="1" stop-color="#5A44D2"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="url(#breeze-mark)" d="M16 114H145A49 49 0 1 0 124 20.7"/>
+    <path stroke="#5A44D2" d="M16 156H140"/>
+  </g>
+</svg>

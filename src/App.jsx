@@ -1,31 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  BarChart3,
-  BookOpen,
   Calendar,
   ChevronDown,
+  CircleAlert,
   Download,
+  Gift,
   History,
-  MessageSquare,
-  RefreshCcw,
   Search,
-  UserCircle,
-  Users,
+  Snowflake,
+  Sparkles,
   X,
 } from 'lucide-react'
-import { features, siteConfig, versions } from './siteData'
+import { siteConfig, versions } from './siteData'
 import { getReleaseDownloadUrl, supabase } from './supabase'
 
 const assetBaseUrl = import.meta.env.BASE_URL
-
-const featureIcons = {
-  chart: BarChart3,
-  library: BookOpen,
-  message: MessageSquare,
-  refresh: RefreshCcw,
-  user: UserCircle,
-  users: Users,
-}
 
 const releaseRefreshIntervalMs = 60_000
 const downloadCountRefreshIntervalMs = 30_000
@@ -145,7 +134,7 @@ function useLiveVersions() {
 
 function BreezeLogo() {
   return (
-    <img className="logo-mark" src={`${assetBaseUrl}icon.png`} alt="" aria-hidden="true" />
+    <img className="logo-mark" src={`${assetBaseUrl}logo.svg`} alt="" aria-hidden="true" />
   )
 }
 
@@ -153,9 +142,6 @@ function AmbientBackground() {
   return (
     <div className="ambient-background" aria-hidden="true">
       <div className="ambient-background-base" />
-      <div className="ambient-glow ambient-glow-primary" />
-      <div className="ambient-glow ambient-glow-secondary" />
-      <div className="ambient-background-noise" />
     </div>
   )
 }
@@ -217,6 +203,54 @@ function GitHubLogo() {
   )
 }
 
+// One string of Christmas lights sagging across the header, drawn to scale at any width.
+const lightColors = ['#f6b928', '#e8333c', '#f6b928', '#5ab4f0', '#e8333c', '#f6b928', '#5ab4f0']
+const lightsWire = { start: [18, 12], control: [500, 74], end: [982, 12] }
+const lightBulbs = Array.from({ length: 15 }, (_, index) => {
+  const t = (index + 1) / 16
+  const { start, control, end } = lightsWire
+  const point = (k) => (1 - t) ** 2 * start[k] + 2 * (1 - t) * t * control[k] + t ** 2 * end[k]
+  const slope = (k) => 2 * (1 - t) * (control[k] - start[k]) + 2 * t * (end[k] - control[k])
+  const angle = (Math.atan2(slope(1), slope(0)) * 180) / Math.PI
+  return { x: point(0), y: point(1), angle, color: lightColors[index % lightColors.length] }
+})
+
+function LightsBow({ x, flip }) {
+  return (
+    <g transform={`translate(${x} 12) scale(${flip ? -1 : 1} 1)`}>
+      <path d="M0 0c-6-8-15-6-13 1 2 6 9 3 13-1zM0 0c2-9 11-11 13-5 1 6-7 7-13 5z" />
+      <path d="M0 0l-7 9M0 0l5 8" />
+    </g>
+  )
+}
+
+function HeaderLights() {
+  const { start, control, end } = lightsWire
+  return (
+    <svg className="header-lights" viewBox="0 0 1000 96" aria-hidden="true" focusable="false">
+      <g className="header-lights-wire">
+        <path d={`M${start[0]} ${start[1]}Q${control[0]} ${control[1]} ${end[0]} ${end[1]}`} />
+        <LightsBow x={start[0]} />
+        <LightsBow x={end[0]} flip />
+      </g>
+      {lightBulbs.map((bulb, index) => (
+        <g
+          key={index}
+          transform={`translate(${bulb.x.toFixed(1)} ${bulb.y.toFixed(1)}) rotate(${bulb.angle.toFixed(1)})`}
+        >
+          <rect className="header-lights-cap" x="-4" y="1" width="8" height="8" rx="2" />
+          <path
+            className="header-lights-bulb"
+            style={{ color: bulb.color }}
+            fill={bulb.color}
+            d="M0 8c7 0 10 8 10 15 0 8-4 13-10 13s-10-5-10-13c0-7 3-15 10-15z"
+          />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 function Header({ onNavigate }) {
   return (
     <header className="site-header">
@@ -260,7 +294,122 @@ function Header({ onNavigate }) {
           Versions
         </a>
       </nav>
+      <HeaderLights />
     </header>
+  )
+}
+
+// Breeze 6 launches on Christmas Day at 12:00 UK time (GMT, so UTC in December).
+const breezeSixLaunchAt = Date.UTC(2026, 11, 25, 12, 0, 0)
+
+function getTimeLeft(now) {
+  const remaining = Math.max(0, breezeSixLaunchAt - now)
+  const totalSeconds = Math.floor(remaining / 1000)
+
+  return {
+    done: remaining === 0,
+    days: Math.floor(totalSeconds / 86_400),
+    hours: Math.floor((totalSeconds % 86_400) / 3_600),
+    minutes: Math.floor((totalSeconds % 3_600) / 60),
+    seconds: totalSeconds % 60,
+  }
+}
+
+function useTimeLeft() {
+  const [timeLeft, setTimeLeft] = useState(() => getTimeLeft(Date.now()))
+
+  useEffect(() => {
+    if (timeLeft.done) {
+      return undefined
+    }
+
+    const tickId = window.setInterval(() => setTimeLeft(getTimeLeft(Date.now())), 1000)
+    return () => window.clearInterval(tickId)
+  }, [timeLeft.done])
+
+  return timeLeft
+}
+
+const countdownUnits = [
+  ['days', 'Days'],
+  ['hours', 'Hours'],
+  ['minutes', 'Minutes'],
+  ['seconds', 'Seconds'],
+]
+
+function ChristmasCountdown() {
+  const timeLeft = useTimeLeft()
+
+  if (timeLeft.done) {
+    return (
+      <div className="countdown countdown-done">
+        <span className="countdown-eyebrow">
+          <Gift size={14} />
+          Merry Christmas
+        </span>
+        <p className="countdown-done-title">Breeze 6 is here</p>
+      </div>
+    )
+  }
+
+  const label = `${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes until Breeze 6`
+
+  return (
+    <div className="countdown">
+      <span className="countdown-eyebrow">
+        <Snowflake size={14} />
+        Breeze 6 arrives Christmas Day
+      </span>
+      <div className="countdown-tiles" role="timer" aria-label={label}>
+        {countdownUnits.map(([key, unitLabel]) => (
+          <div className="countdown-tile" key={key} aria-hidden="true">
+            <span className="countdown-value">{String(timeLeft[key]).padStart(2, '0')}</span>
+            <span className="countdown-unit">{unitLabel}</span>
+          </div>
+        ))}
+      </div>
+      <span className="countdown-caption">25 December, 12:00 GMT</span>
+    </div>
+  )
+}
+
+// Flakes are spread down the whole page (so they scroll with it) and laid out once so they
+// keep their places across renders. Each one fades in, falls a screen height and fades out.
+const snowflakes = Array.from({ length: 160 }, (_, index) => {
+  const random = (offset) => {
+    const x = Math.sin(index * 12.9898 + offset * 78.233) * 43758.5453
+    return x - Math.floor(x)
+  }
+  return {
+    left: `${(random(1) * 100).toFixed(2)}%`,
+    top: `${(random(7) * 100).toFixed(2)}%`,
+    size: `${(2 + random(2) * 4).toFixed(1)}px`,
+    duration: `${(9 + random(3) * 12).toFixed(1)}s`,
+    delay: `${(-random(4) * 20).toFixed(1)}s`,
+    drift: `${(random(5) * 60 - 30).toFixed(0)}px`,
+    opacity: (0.25 + random(6) * 0.5).toFixed(2),
+  }
+})
+
+function Snowfall() {
+  return (
+    <div className="snowfall" aria-hidden="true">
+      {snowflakes.map((flake, index) => (
+        <span
+          key={index}
+          style={{
+            left: flake.left,
+            top: flake.top,
+            width: flake.size,
+            height: flake.size,
+            '--snow-opacity': flake.opacity,
+            animationDuration: flake.duration,
+            animationDelay: flake.delay,
+            '--snow-drift': flake.drift,
+          }}
+        />
+      ))}
+    </div>
   )
 }
 
@@ -322,6 +471,7 @@ function Hero({
           </button>
         </h1>
         <p>{siteConfig.tagline}</p>
+        <ChristmasCountdown />
         <a
           className={`download-button ${hasDownloaded ? 'download-button-complete' : ''}`}
           href={latestRelease.downloadUrl}
@@ -347,41 +497,15 @@ function Hero({
       </div>
       <a
         className={`scroll-cue ${showScrollCue ? '' : 'scroll-cue-hidden'}`}
-        href="#features"
-        aria-label="Scroll to features"
+        href="#versions"
+        aria-label="Scroll to version history"
         onClick={(event) => {
           event.preventDefault()
-          onNavigate('features')
+          onNavigate('versions')
         }}
       >
         <ChevronDown size={22} />
       </a>
-    </section>
-  )
-}
-
-function FeaturesSection() {
-  return (
-    <section className="section" id="features">
-      <Reveal className="section-heading">
-        <h2>Features</h2>
-      </Reveal>
-
-      <div className="features-grid">
-        {features.map((feature, index) => {
-          const Icon = featureIcons[feature.icon]
-
-          return (
-            <Reveal as="article" className="feature-card" delay={index * 65} key={feature.title}>
-              <div className="feature-card-header">
-                <div className="feature-icon">{Icon ? <Icon size={22} strokeWidth={1.9} /> : null}</div>
-                <h3>{feature.title}</h3>
-              </div>
-              <p>{feature.description}</p>
-            </Reveal>
-          )
-        })}
-      </div>
     </section>
   )
 }
@@ -402,6 +526,11 @@ function VersionCard({ release, delay = 0 }) {
                 release.label.toLowerCase() === 'unsupported' ? 'release-label-danger' : ''
               }`}
             >
+              {release.label.toLowerCase() === 'unsupported' ? (
+                <CircleAlert size={12} />
+              ) : (
+                <Sparkles size={12} />
+              )}
               {release.label}
             </span>
           ) : null}
@@ -422,7 +551,7 @@ function VersionCard({ release, delay = 0 }) {
               href={release.downloadUrl}
               download
             >
-              <Download size={17} />
+              <Download size={16} />
               Download
             </a>
           ) : (
@@ -431,7 +560,7 @@ function VersionCard({ release, delay = 0 }) {
               title="No installer is available for this version"
               aria-disabled="true"
             >
-              <Download size={17} />
+              <Download size={16} />
               Unavailable
             </span>
           )}
@@ -512,7 +641,7 @@ function VersionHistory({ releases }) {
       </Reveal>
 
       <Reveal className="search-box" delay={70}>
-        <Search size={22} />
+        <Search size={15} />
         <input
           type="search"
           aria-label="Search versions or changes"
@@ -527,7 +656,7 @@ function VersionHistory({ releases }) {
           disabled={!query}
           onClick={() => setQuery('')}
         >
-          <X size={16} />
+          <X size={12} />
         </button>
       </Reveal>
 
@@ -618,6 +747,7 @@ function App() {
   return (
     <div className="site-shell">
       <AmbientBackground />
+      <Snowfall />
       <Header onNavigate={scrollToSection} />
       <main>
         <Hero
@@ -627,7 +757,6 @@ function App() {
           onCraigSurprise={triggerCraigSurprise}
           onNavigate={scrollToSection}
         />
-        <FeaturesSection />
         <VersionHistory releases={liveVersions} />
       </main>
       {craigDropId > 0 ? (

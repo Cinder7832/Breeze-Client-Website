@@ -27,40 +27,6 @@ const downloadUrls = {
     'https://github.com/Cinder7832/Nexus-Launcher/releases/download/v2.0.0/Nexus.Launcher.Setup.2.0.0.exe',
 }
 
-export const features = [
-  {
-    title: 'Accounts',
-    description: 'Syncs important data across the launcher.',
-    icon: 'user',
-  },
-  {
-    title: 'Game Library',
-    description:
-      'Games can be organised in one place, with playtime tracking, adding and launching games, as well as adding external apps from your PC.',
-    icon: 'library',
-  },
-  {
-    title: 'Game Updates',
-    description: 'Keep games up to date with the latest features and fixes.',
-    icon: 'refresh',
-  },
-  {
-    title: 'Comments',
-    description: 'Share feedback, suggestions and bug reports on games.',
-    icon: 'message',
-  },
-  {
-    title: 'Friends',
-    description: 'Connect with friends and see what they are playing.',
-    icon: 'users',
-  },
-  {
-    title: 'Analytics',
-    description: 'Track developers, games, and see detailed statistics.',
-    icon: 'chart',
-  },
-]
-
 export const versions = [
   {
     version: 'v5.0.1',
