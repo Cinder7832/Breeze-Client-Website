@@ -15,12 +15,13 @@ import { getReleaseDownloadUrl, supabase } from './supabase'
 
 const assetBaseUrl = import.meta.env.BASE_URL
 
-const releaseRefreshIntervalMs = 60_000
-const downloadCountRefreshIntervalMs = 30_000
-
 function scrollToSection(sectionId) {
   document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
+
+// GitHub allows 60 unauthenticated API requests an hour per visitor; a refresh costs one or two.
+const releaseRefreshIntervalMs = 5 * 60_000
+const githubReleasesPageLimit = 5
 
 function formatReleaseDate(date) {
   return new Intl.DateTimeFormat('en-US', {
@@ -31,102 +32,99 @@ function formatReleaseDate(date) {
   }).format(new Date(date))
 }
 
-function mergeGitHubReleaseData(baseVersions, githubReleases) {
-  const releasesByTag = new Map(githubReleases.map((release) => [release.tag_name, release]))
+// Every real download of an installer ends at its GitHub release asset: the website's button
+// (through the download-release redirect), the client's own updater and direct links. So the
+// installer's GitHub count is the true total; .blockmap and latest.yml files are update metadata.
+function installerDownloadCount(release) {
+  const installers = (release?.assets ?? []).filter((asset) => /\.exe$/i.test(asset.name))
+  if (!installers.length) {
+    return null
+  }
+  return installers.reduce((total, asset) => total + (asset.download_count ?? 0), 0)
+}
 
-  return baseVersions.map((version) => {
-    const release = releasesByTag.get(version.version)
-    return {
-      ...version,
-      date: release?.published_at ? formatReleaseDate(release.published_at) : version.date,
+// The repo also holds every game's releases, so the launcher's can be past the first page.
+async function fetchAllGitHubReleases(signal) {
+  const releases = []
+  for (let page = 1; page <= githubReleasesPageLimit; page += 1) {
+    const url = new URL(siteConfig.releasesApiUrl)
+    url.searchParams.set('per_page', '100')
+    url.searchParams.set('page', String(page))
+    const response = await fetch(url, { signal })
+    if (!response.ok) {
+      throw new Error(`GitHub releases request failed (${response.status})`)
     }
-  })
+    const batch = await response.json()
+    releases.push(...batch)
+    if (batch.length < 100) {
+      break
+    }
+  }
+  return releases
 }
 
 function useLiveVersions() {
-  const [releaseVersions, setReleaseVersions] = useState(versions)
-  const [downloadCounts, setDownloadCounts] = useState(() =>
-    Object.fromEntries(versions.map((version) => [version.version, version.downloads])),
-  )
+  const [githubReleases, setGitHubReleases] = useState(null)
+  const [fallbackCounts, setFallbackCounts] = useState({})
 
-  const liveVersions = useMemo(
-    () =>
-      releaseVersions.map((version) => ({
+  const liveVersions = useMemo(() => {
+    const releasesByTag = new Map((githubReleases ?? []).map((release) => [release.tag_name, release]))
+
+    return versions.map((version) => {
+      const release = releasesByTag.get(version.version)
+      const githubCount = installerDownloadCount(release)
+      return {
         ...version,
-        downloads: downloadCounts[version.version] ?? version.downloads,
+        date: release?.published_at ? formatReleaseDate(release.published_at) : version.date,
+        // GitHub when it answered; the site's own click count only while it can't be reached.
+        downloads: githubCount ?? fallbackCounts[version.version] ?? null,
         downloadUrl: version.downloadUrl ? getReleaseDownloadUrl(version.version) : null,
-      })),
-    [downloadCounts, releaseVersions],
-  )
-
-  const loadReleaseData = useCallback(async (signal) => {
-    try {
-      const response = await fetch(siteConfig.releasesApiUrl, { signal })
-
-      if (!response.ok) {
-        return
       }
+    })
+  }, [fallbackCounts, githubReleases])
 
-      const githubReleases = await response.json()
-      setReleaseVersions(mergeGitHubReleaseData(versions, githubReleases))
-    } catch (error) {
-      if (error.name !== 'AbortError') {
-        setReleaseVersions(versions)
-      }
-    }
-  }, [])
-
-  const loadDownloadCounts = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('release_downloads')
-      .select('version, download_count')
-
+  const loadFallbackCounts = useCallback(async () => {
+    const { data, error } = await supabase.from('release_downloads').select('version, download_count')
     if (error || !data) {
       return
     }
-
-    setDownloadCounts((currentCounts) => ({
-      ...currentCounts,
-      ...Object.fromEntries(data.map((release) => [release.version, release.download_count])),
-    }))
+    setFallbackCounts(Object.fromEntries(data.map((row) => [row.version, row.download_count])))
   }, [])
 
   useEffect(() => {
     const controller = new AbortController()
+    let usedFallback = false
 
-    loadReleaseData(controller.signal)
-    const refreshId = window.setInterval(() => loadReleaseData(controller.signal), releaseRefreshIntervalMs)
+    const loadReleases = async () => {
+      if (document.hidden) {
+        return
+      }
+      try {
+        setGitHubReleases(await fetchAllGitHubReleases(controller.signal))
+      } catch (error) {
+        // Keep the last good GitHub answer; without one, show the site's own counts.
+        if (error.name !== 'AbortError' && !usedFallback) {
+          usedFallback = true
+          loadFallbackCounts()
+        }
+      }
+    }
+
+    loadReleases()
+    const refreshId = window.setInterval(loadReleases, releaseRefreshIntervalMs)
+    const onVisible = () => {
+      if (!document.hidden) {
+        loadReleases()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible)
 
     return () => {
       controller.abort()
       window.clearInterval(refreshId)
+      document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [loadReleaseData])
-
-  useEffect(() => {
-    loadDownloadCounts()
-
-    const channel = supabase
-      .channel('release-download-counts')
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'release_downloads' },
-        ({ new: updatedRelease }) => {
-          setDownloadCounts((currentCounts) => ({
-            ...currentCounts,
-            [updatedRelease.version]: updatedRelease.download_count,
-          }))
-        },
-      )
-      .subscribe()
-
-    const refreshId = window.setInterval(loadDownloadCounts, downloadCountRefreshIntervalMs)
-
-    return () => {
-      window.clearInterval(refreshId)
-      supabase.removeChannel(channel)
-    }
-  }, [loadDownloadCounts])
+  }, [loadFallbackCounts])
 
   return liveVersions
 }
@@ -560,10 +558,12 @@ function VersionCard({ release, delay = 0 }) {
             <Calendar size={16} />
             {release.date}
           </span>
-          <span>
-            <Download size={16} />
-            {release.downloads}
-          </span>
+          {typeof release.downloads === 'number' ? (
+            <span title={`${release.downloads.toLocaleString('en-US')} downloads`}>
+              <Download size={16} />
+              {release.downloads.toLocaleString('en-US')}
+            </span>
+          ) : null}
           {release.downloadUrl ? (
             <a
               className="small-download"
