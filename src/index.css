@@ -138,11 +138,20 @@ svg.lucide {
   inset: 0;
 }
 
-/* The app window's backdrop: near-black with restrained violet atmosphere. */
+/* The app's near-black backdrop with one wide violet glow from the top. The glow eases out
+   over many stops so it fades into the page with no visible edge. */
 .ambient-background-base {
   background:
-    radial-gradient(1200px 700px at 70% 10%, rgba(124, 92, 255, .14), transparent 55%),
-    radial-gradient(900px 600px at 20% 30%, rgba(124, 92, 255, .08), transparent 50%),
+    radial-gradient(
+      ellipse 110% 85% at 62% -10%,
+      rgba(124, 92, 255, .15) 0%,
+      rgba(124, 92, 255, .12) 18%,
+      rgba(124, 92, 255, .085) 34%,
+      rgba(124, 92, 255, .05) 50%,
+      rgba(124, 92, 255, .024) 66%,
+      rgba(124, 92, 255, .008) 82%,
+      transparent 100%
+    ),
     var(--bz-base);
 }
 
