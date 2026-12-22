@@ -10,7 +10,7 @@ import {
   Snowflake,
   X,
 } from 'lucide-react'
-import { SharedGameCard, getBreezeGameUrl, getSharedGameId } from './SharedGame'
+import { SharedGameCard, getBreezeGameUrl, getSharedGameId, useSharedGame } from './SharedGame'
 import { siteConfig, versions } from './siteData'
 import { getReleaseDownloadUrl, supabase } from './supabase'
 
@@ -417,6 +417,7 @@ function Hero({
   latestRelease,
   onCraigSurprise,
   onNavigate,
+  sharedGame,
   sharedGameId,
 }) {
   const [showScrollCue, setShowScrollCue] = useState(true)
@@ -451,7 +452,7 @@ function Hero({
           ))}
         </div>
       ) : null}
-      <div className="hero-inner">
+      <div className={`hero-inner ${sharedGame.ready ? '' : 'hero-inner-waiting'}`}>
         <button
           className={`hero-logo-button ${activeCraigTarget === 'hero' ? 'craig-shake' : ''}`}
           type="button"
@@ -470,7 +471,11 @@ function Hero({
           </button>
         </h1>
         {sharedGameId ? (
-          <SharedGameCard gameId={sharedGameId} />
+          <SharedGameCard
+            gameId={sharedGameId}
+            name={sharedGame.name}
+            coverUrl={sharedGame.coverUrl}
+          />
         ) : (
           <>
             <p>{siteConfig.tagline}</p>
@@ -714,21 +719,25 @@ function Footer() {
   )
 }
 
+// Lets the hero finish fading in (560ms) before the browser asks to open Breeze over it.
+const openBreezeDelayMs = 650
+
 function App() {
   const liveVersions = useLiveVersions()
   const [sharedGameId] = useState(getSharedGameId)
+  const sharedGame = useSharedGame(sharedGameId)
 
   useEffect(() => {
-    if (!sharedGameId) {
+    if (!sharedGameId || !sharedGame.ready) {
       return undefined
     }
 
     const openBreezeTimer = window.setTimeout(() => {
       window.location.replace(getBreezeGameUrl(sharedGameId))
-    }, 0)
+    }, openBreezeDelayMs)
 
     return () => window.clearTimeout(openBreezeTimer)
-  }, [sharedGameId])
+  }, [sharedGameId, sharedGame.ready])
 
   const [craigDropId, setCraigDropId] = useState(0)
   const [activeCraigTarget, setActiveCraigTarget] = useState(null)
@@ -775,6 +784,7 @@ function App() {
           latestRelease={liveVersions[0]}
           onCraigSurprise={triggerCraigSurprise}
           onNavigate={scrollToSection}
+          sharedGame={sharedGame}
           sharedGameId={sharedGameId}
         />
         <VersionHistory releases={liveVersions} />

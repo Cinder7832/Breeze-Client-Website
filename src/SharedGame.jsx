@@ -21,56 +21,83 @@ function toRawImageUrl(url) {
   )
 }
 
-async function fetchCatalogue(url, key, signal) {
+async function findInCatalogue(gameId, url, key, signal) {
   const response = await fetch(url, { signal })
   if (!response.ok) {
     throw new Error(`Catalogue request failed (${response.status})`)
   }
-  const items = (await response.json())?.[key]
-  return Array.isArray(items) ? items : []
-}
-
-// Null until found. An unknown id or a failed request leaves the generic message in place.
-function useSharedGame(gameId) {
-  const [game, setGame] = useState(null)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    Promise.allSettled([
-      fetchCatalogue(siteConfig.gamesCatalogueUrl, 'games', controller.signal),
-      fetchCatalogue(siteConfig.appsCatalogueUrl, 'apps', controller.signal),
-    ]).then((results) => {
-      if (controller.signal.aborted) {
-        return
-      }
-      const items = results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
-      setGame(items.find((item) => String(item.id).toLowerCase() === gameId) ?? null)
-    })
-
-    return () => controller.abort()
-  }, [gameId])
-
+  const items = (await response.json())?.[key] ?? []
+  const game = items.find((item) => String(item.id).toLowerCase() === gameId)
+  if (!game) {
+    throw new Error(`${gameId} is not in ${key}`)
+  }
   return game
 }
 
-export function SharedGameCard({ gameId }) {
-  const game = useSharedGame(gameId)
-  const [coverFailed, setCoverFailed] = useState(false)
-  const coverUrl = toRawImageUrl(game?.imageUrl)
+async function loadCover(url) {
+  if (!url) {
+    return ''
+  }
+  const image = new Image()
+  image.src = url
+  try {
+    await image.decode()
+    return url
+  } catch {
+    return ''
+  }
+}
 
+// How long the page holds its fade-in for the game's name and cover.
+const sharedGameWaitMs = 2000
+
+// `ready` turns true once the card can be shown complete, so it never fills in or resizes
+// during the fade-in. An unknown id, a failed request or a slow one shows the generic card.
+export function useSharedGame(gameId) {
+  const [state, setState] = useState({ ready: !gameId, name: '', coverUrl: '' })
+
+  useEffect(() => {
+    if (!gameId) {
+      return undefined
+    }
+
+    const controller = new AbortController()
+    let settled = false
+    const settle = (name = '', coverUrl = '') => {
+      if (!settled && !controller.signal.aborted) {
+        settled = true
+        setState({ ready: true, name, coverUrl })
+      }
+    }
+
+    let foundName = ''
+    const waitTimer = window.setTimeout(() => settle(foundName), sharedGameWaitMs)
+
+    Promise.any([
+      findInCatalogue(gameId, siteConfig.gamesCatalogueUrl, 'games', controller.signal),
+      findInCatalogue(gameId, siteConfig.appsCatalogueUrl, 'apps', controller.signal),
+    ])
+      .then(async (game) => {
+        foundName = game.name
+        settle(game.name, await loadCover(toRawImageUrl(game.imageUrl)))
+      })
+      .catch(() => settle())
+
+    return () => {
+      window.clearTimeout(waitTimer)
+      controller.abort()
+    }
+  }, [gameId])
+
+  return state
+}
+
+export function SharedGameCard({ gameId, name, coverUrl }) {
   return (
     <section className="shared-game" aria-labelledby="shared-game-title">
-      {coverUrl && !coverFailed ? (
-        <img
-          className="shared-game-cover"
-          src={coverUrl}
-          alt=""
-          onError={() => setCoverFailed(true)}
-        />
-      ) : null}
+      {coverUrl ? <img className="shared-game-cover" src={coverUrl} alt="" /> : null}
       <div className="shared-game-body">
-        <h2 id="shared-game-title">{game?.name ?? 'Shared game'}</h2>
+        <h2 id="shared-game-title">{name || 'Shared game'}</h2>
         <p>You need Breeze to view this.</p>
         <a className="small-download" href={getBreezeGameUrl(gameId)}>
           <ExternalLink size={16} />

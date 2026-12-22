@@ -410,6 +410,12 @@ button {
   animation: hero-load-in 420ms 140ms var(--ease-out) forwards;
 }
 
+/* A game link holds the fade-in until its card is complete. */
+.hero-inner-waiting {
+  visibility: hidden;
+  animation: none;
+}
+
 .hero-logo-button,
 .hero-title-button {
   padding: 0;
