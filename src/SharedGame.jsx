@@ -70,10 +70,8 @@ export function SharedGameCard({ gameId }) {
         />
       ) : null}
       <div className="shared-game-body">
-        <h2 id="shared-game-title">
-          {game ? `Get Breeze to view ${game.name}` : 'Get Breeze to view this game'}
-        </h2>
-        <p>Download and install Breeze Client, then come back here and choose Open in Breeze.</p>
+        <h2 id="shared-game-title">{game?.name ?? 'Shared game'}</h2>
+        <p>You need Breeze to view this.</p>
         <a className="small-download" href={getBreezeGameUrl(gameId)}>
           <ExternalLink size={16} />
           Open in Breeze
