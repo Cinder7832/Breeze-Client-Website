@@ -10,6 +10,7 @@ import {
   Snowflake,
   X,
 } from 'lucide-react'
+import { SharedGameCard, getBreezeGameUrl, getSharedGameId } from './SharedGame'
 import { siteConfig, versions } from './siteData'
 import { getReleaseDownloadUrl, supabase } from './supabase'
 
@@ -416,6 +417,7 @@ function Hero({
   latestRelease,
   onCraigSurprise,
   onNavigate,
+  sharedGameId,
 }) {
   const [showScrollCue, setShowScrollCue] = useState(true)
   const [hasDownloaded, setHasDownloaded] = useState(false)
@@ -467,8 +469,14 @@ function Hero({
             {siteConfig.name}
           </button>
         </h1>
-        <p>{siteConfig.tagline}</p>
-        <ChristmasCountdown />
+        {sharedGameId ? (
+          <SharedGameCard gameId={sharedGameId} />
+        ) : (
+          <>
+            <p>{siteConfig.tagline}</p>
+            <ChristmasCountdown />
+          </>
+        )}
         <a
           className={`download-button ${hasDownloaded ? 'download-button-complete' : ''}`}
           href={latestRelease.downloadUrl}
@@ -706,29 +714,21 @@ function Footer() {
   )
 }
 
-const gameIdMaxLength = 200
-
-function getSharedGameId() {
-  const gameId = new URLSearchParams(window.location.search).get('game')?.trim().toLowerCase() || ''
-  return gameId && gameId.length <= gameIdMaxLength ? gameId : null
-}
-
 function App() {
   const liveVersions = useLiveVersions()
+  const [sharedGameId] = useState(getSharedGameId)
 
   useEffect(() => {
-    const gameId = getSharedGameId()
-
-    if (!gameId) {
+    if (!sharedGameId) {
       return undefined
     }
 
     const openBreezeTimer = window.setTimeout(() => {
-      window.location.replace(`Breeze-Client://game/${encodeURIComponent(gameId)}`)
+      window.location.replace(getBreezeGameUrl(sharedGameId))
     }, 0)
 
     return () => window.clearTimeout(openBreezeTimer)
-  }, [])
+  }, [sharedGameId])
 
   const [craigDropId, setCraigDropId] = useState(0)
   const [activeCraigTarget, setActiveCraigTarget] = useState(null)
@@ -775,6 +775,7 @@ function App() {
           latestRelease={liveVersions[0]}
           onCraigSurprise={triggerCraigSurprise}
           onNavigate={scrollToSection}
+          sharedGameId={sharedGameId}
         />
         <VersionHistory releases={liveVersions} />
       </main>
