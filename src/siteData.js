@@ -1,34 +1,34 @@
 export const siteConfig = {
   name: 'Breeze Client',
   tagline: 'Launcher for games, apps and socials',
-  githubUrl: 'https://github.com/Cinder7832/Nexus-Launcher',
+  githubUrl: 'https://github.com/Cinder7832/Breeze-Client',
   dailiedUrl: 'https://cinder7832.github.io/Dailied/',
   gamesCatalogueUrl:
-    'https://raw.githubusercontent.com/Cinder7832/Nexus-Launcher/main/games-catalogue.json',
+    'https://raw.githubusercontent.com/Cinder7832/Breeze-Client/main/games-catalogue.json',
   appsCatalogueUrl:
-    'https://raw.githubusercontent.com/Cinder7832/Nexus-Launcher/main/apps-catalogue.json',
-  releasesApiUrl: 'https://api.github.com/repos/Cinder7832/Nexus-Launcher/releases',
+    'https://raw.githubusercontent.com/Cinder7832/Breeze-Client/main/apps-catalogue.json',
+  releasesApiUrl: 'https://api.github.com/repos/Cinder7832/Breeze-Client/releases',
   downloadUrl:
-    'https://github.com/Cinder7832/Nexus-Launcher/releases/download/v5.0.1/Breeze.Client.Setup.5.0.1.exe',
+    'https://github.com/Cinder7832/Breeze-Client/releases/download/v5.0.1/Breeze.Client.Setup.5.0.1.exe',
 }
 
 const downloadUrls = {
   'v5.0.1':
-    'https://github.com/Cinder7832/Nexus-Launcher/releases/download/v5.0.1/Breeze.Client.Setup.5.0.1.exe',
+    'https://github.com/Cinder7832/Breeze-Client/releases/download/v5.0.1/Breeze.Client.Setup.5.0.1.exe',
   'v5.0.0':
-    'https://github.com/Cinder7832/Nexus-Launcher/releases/download/v5.0.0/Breeze.Client.Setup.5.0.0.exe',
+    'https://github.com/Cinder7832/Breeze-Client/releases/download/v5.0.0/Breeze.Client.Setup.5.0.0.exe',
   'v4.0.1':
-    'https://github.com/Cinder7832/Nexus-Launcher/releases/download/v4.0.1/Nexus.Launcher.Setup.4.0.1.exe',
+    'https://github.com/Cinder7832/Breeze-Client/releases/download/v4.0.1/Nexus.Launcher.Setup.4.0.1.exe',
   'v4.0.0':
-    'https://github.com/Cinder7832/Nexus-Launcher/releases/download/v4.0.0/Nexus.Launcher.Setup.4.0.0.exe',
+    'https://github.com/Cinder7832/Breeze-Client/releases/download/v4.0.0/Nexus.Launcher.Setup.4.0.0.exe',
   'v3.0.2':
-    'https://github.com/Cinder7832/Nexus-Launcher/releases/download/v3.0.2/Nexus.Launcher.Setup.3.0.2.exe',
+    'https://github.com/Cinder7832/Breeze-Client/releases/download/v3.0.2/Nexus.Launcher.Setup.3.0.2.exe',
   'v3.0.1':
-    'https://github.com/Cinder7832/Nexus-Launcher/releases/download/v3.0.1/Nexus.Launcher.Setup.3.0.1.exe',
+    'https://github.com/Cinder7832/Breeze-Client/releases/download/v3.0.1/Nexus.Launcher.Setup.3.0.1.exe',
   'v3.0.0':
-    'https://github.com/Cinder7832/Nexus-Launcher/releases/download/v3.0.0/Nexus.Launcher.Setup.3.0.0.exe',
+    'https://github.com/Cinder7832/Breeze-Client/releases/download/v3.0.0/Nexus.Launcher.Setup.3.0.0.exe',
   'v2.0.0':
-    'https://github.com/Cinder7832/Nexus-Launcher/releases/download/v2.0.0/Nexus.Launcher.Setup.2.0.0.exe',
+    'https://github.com/Cinder7832/Breeze-Client/releases/download/v2.0.0/Nexus.Launcher.Setup.2.0.0.exe',
 }
 
 export const versions = [
