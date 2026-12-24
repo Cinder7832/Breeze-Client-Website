@@ -12,7 +12,12 @@ export const siteConfig = {
     'https://github.com/Cinder7832/Breeze-Client/releases/download/v5.0.1/Breeze.Client.Setup.5.0.1.exe',
 }
 
+// Breeze 6 launches as Christmas Day begins, at midnight UK time (GMT, so UTC in December).
+export const breezeSixLaunchAt = Date.UTC(2026, 11, 25, 0, 0, 0)
+
 const downloadUrls = {
+  'v6.0.0':
+    'https://github.com/Cinder7832/Breeze-Client/releases/download/v6.0.0/Breeze.Client.Setup.v6.0.0.exe',
   'v5.0.1':
     'https://github.com/Cinder7832/Breeze-Client/releases/download/v5.0.1/Breeze.Client.Setup.5.0.1.exe',
   'v5.0.0':
@@ -32,6 +37,30 @@ const downloadUrls = {
 }
 
 export const versions = [
+  {
+    version: 'v6.0.0',
+    label: 'Latest',
+    // Hidden until this moment, when it takes over as the latest version.
+    launchAt: breezeSixLaunchAt,
+    date: 'Dec 25, 2026',
+    downloads: 0,
+    downloadUrl: downloadUrls['v6.0.0'],
+    // Linked straight to GitHub, whose own count is the one the site shows.
+    directDownload: true,
+    title: 'Breeze Client 6.0.0 Update',
+    sections: [
+      {
+        heading: 'Headline Features',
+        items: [
+          'Added voice rooms: call a friend, or join the voice room in each group.',
+          'Added stickers, custom sounds and a media viewer to chat.',
+          'Added profile badges, social links and banner gradients.',
+          'Added a group settings window and group banners.',
+          'Added a new sign-up.',
+        ],
+      },
+    ],
+  },
   {
     version: 'v5.0.1',
     label: 'Latest',

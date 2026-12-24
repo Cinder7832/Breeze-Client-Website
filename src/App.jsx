@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { SharedGameCard, getBreezeGameUrl, getSharedGameId, useSharedGame } from './SharedGame'
-import { siteConfig, versions } from './siteData'
+import { breezeSixLaunchAt, siteConfig, versions } from './siteData'
 import { getReleaseDownloadUrl, supabase } from './supabase'
 
 const assetBaseUrl = import.meta.env.BASE_URL
@@ -63,25 +63,49 @@ async function fetchAllGitHubReleases(signal) {
   return releases
 }
 
+// Turns true the moment the countdown reaches 0, without a reload.
+function useBreezeSixLaunched() {
+  const [launched, setLaunched] = useState(() => Date.now() >= breezeSixLaunchAt)
+
+  useEffect(() => {
+    if (launched) {
+      return undefined
+    }
+    const checkId = window.setInterval(() => setLaunched(Date.now() >= breezeSixLaunchAt), 1000)
+    return () => window.clearInterval(checkId)
+  }, [launched])
+
+  return launched
+}
+
 function useLiveVersions() {
+  const launched = useBreezeSixLaunched()
   const [githubReleases, setGitHubReleases] = useState(null)
   const [fallbackCounts, setFallbackCounts] = useState({})
 
   const liveVersions = useMemo(() => {
     const releasesByTag = new Map((githubReleases ?? []).map((release) => [release.tag_name, release]))
 
-    return versions.map((version) => {
+    const releasedVersions = versions.filter((version) => launched || !version.launchAt)
+
+    return releasedVersions.map((version, index) => {
       const release = releasesByTag.get(version.version)
       const githubCount = installerDownloadCount(release)
       return {
         ...version,
-        date: release?.published_at ? formatReleaseDate(release.published_at) : version.date,
+        // Only the newest released version is the latest one.
+        label: version.label === 'Latest' && index > 0 ? undefined : version.label,
+        // A timed launch keeps its launch date: its GitHub release goes up a little earlier.
+        date: release?.published_at && !version.launchAt ? formatReleaseDate(release.published_at) : version.date,
         // GitHub when it answered; the site's own click count only while it can't be reached.
         downloads: githubCount ?? fallbackCounts[version.version] ?? null,
-        downloadUrl: version.downloadUrl ? getReleaseDownloadUrl(version.version) : null,
+        downloadUrl:
+          version.downloadUrl && !version.directDownload
+            ? getReleaseDownloadUrl(version.version)
+            : version.downloadUrl,
       }
     })
-  }, [fallbackCounts, githubReleases])
+  }, [fallbackCounts, githubReleases, launched])
 
   const loadFallbackCounts = useCallback(async () => {
     const { data, error } = await supabase.from('release_downloads').select('version, download_count')
@@ -295,9 +319,6 @@ function Header({ onNavigate }) {
     </header>
   )
 }
-
-// Breeze 6 launches as Christmas Day begins, at midnight UK time (GMT, so UTC in December).
-const breezeSixLaunchAt = Date.UTC(2026, 11, 25, 0, 0, 0)
 
 function getTimeLeft(now) {
   const remaining = Math.max(0, breezeSixLaunchAt - now)
