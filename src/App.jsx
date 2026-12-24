@@ -297,8 +297,8 @@ function Header({ onNavigate }) {
   )
 }
 
-// Breeze 6 launches on Christmas Day at 12:00 UK time (GMT, so UTC in December).
-const breezeSixLaunchAt = Date.UTC(2026, 11, 25, 12, 0, 0)
+// Breeze 6 launches as Christmas Day begins, at midnight UK time (GMT, so UTC in December).
+const breezeSixLaunchAt = Date.UTC(2026, 11, 25, 0, 0, 0)
 
 function getTimeLeft(now) {
   const remaining = Math.max(0, breezeSixLaunchAt - now)
@@ -366,7 +366,7 @@ function ChristmasCountdown() {
           </div>
         ))}
       </div>
-      <span className="countdown-caption">25 December, 12:00 GMT</span>
+      <span className="countdown-caption">25 December, 00:00 GMT</span>
     </div>
   )
 }
