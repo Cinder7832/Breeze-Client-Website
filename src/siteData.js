@@ -4,9 +4,9 @@ export const siteConfig = {
   githubUrl: 'https://github.com/Cinder7832/Breeze-Client',
   dailiedUrl: 'https://cinder7832.github.io/Dailied/',
   gamesCatalogueUrl:
-    'https://raw.githubusercontent.com/Cinder7832/Breeze-Client/main/games-catalogue.json',
+    'https://raw.githubusercontent.com/Cinder7832/Breeze-Client/main/catalogue/games.json',
   appsCatalogueUrl:
-    'https://raw.githubusercontent.com/Cinder7832/Breeze-Client/main/apps-catalogue.json',
+    'https://raw.githubusercontent.com/Cinder7832/Breeze-Client/main/catalogue/apps.json',
   releasesApiUrl: 'https://api.github.com/repos/Cinder7832/Breeze-Client/releases',
   downloadUrl:
     'https://github.com/Cinder7832/Breeze-Client/releases/download/v5.0.1/Breeze.Client.Setup.5.0.1.exe',
