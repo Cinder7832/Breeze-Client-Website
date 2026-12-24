@@ -93,8 +93,8 @@ function useLiveVersions() {
       const githubCount = installerDownloadCount(release)
       return {
         ...version,
-        // Only the newest released version is the latest one.
-        label: version.label === 'Latest' && index > 0 ? undefined : version.label,
+        // Once Breeze 6 is out, every version before it is unsupported.
+        label: launched && index > 0 ? 'Unsupported' : version.label,
         // A timed launch keeps its launch date: its GitHub release goes up a little earlier.
         date: release?.published_at && !version.launchAt ? formatReleaseDate(release.published_at) : version.date,
         // GitHub when it answered; the site's own click count only while it can't be reached.
