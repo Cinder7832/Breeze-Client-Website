@@ -1232,6 +1232,38 @@ button {
   text-align: center;
 }
 
+/* Holds the countdown's space so that it can close smoothly once the timer has faded out. */
+.countdown-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.countdown-slot-inner {
+  display: flow-root;
+  min-height: 0;
+}
+
+.countdown-slot-leaving {
+  pointer-events: none;
+  animation: countdown-close 600ms 500ms var(--ease-out) forwards;
+}
+
+.countdown-slot-leaving .countdown-slot-inner {
+  animation: countdown-fade 500ms ease-in-out forwards;
+}
+
+@keyframes countdown-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes countdown-close {
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+
 /* Christmas countdown to Breeze 6: frosted Breeze tiles with a warm festive glow. */
 .countdown {
   position: relative;
@@ -1311,14 +1343,6 @@ button {
   font-weight: var(--type-caption-weight);
   line-height: var(--type-caption-leading);
   font-variant-numeric: tabular-nums;
-}
-
-.countdown-done-title {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: var(--type-title-1-size, 28px);
-  font-weight: 600;
-  line-height: 36px;
 }
 
 /* One string of Christmas lights sagging from the bottom of the header. */

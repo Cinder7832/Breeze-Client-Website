@@ -4,7 +4,6 @@ import {
   ChevronDown,
   CircleAlert,
   Download,
-  Gift,
   History,
   Search,
   Snowflake,
@@ -335,38 +334,44 @@ const countdownUnits = [
   ['seconds', 'Seconds'],
 ]
 
+// At launch the timer fades out and its space closes up, leaving the hero as it is without a
+// timer. Pages opened after launch never show it.
 function ChristmasCountdown() {
   const timeLeft = useTimeLeft()
+  const [hidden, setHidden] = useState(timeLeft.done)
 
-  if (timeLeft.done) {
-    return (
-      <div className="countdown countdown-done">
-        <span className="countdown-eyebrow">
-          <Gift size={14} />
-          Merry Christmas
-        </span>
-        <p className="countdown-done-title">Breeze 6 is here</p>
-      </div>
-    )
+  if (hidden) {
+    return null
   }
 
   const label = `${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes until Breeze 6`
 
   return (
-    <div className="countdown">
-      <span className="countdown-eyebrow">
-        <Snowflake size={14} />
-        Breeze 6 arrives Christmas Day
-      </span>
-      <div className="countdown-tiles" role="timer" aria-label={label}>
-        {countdownUnits.map(([key, unitLabel]) => (
-          <div className="countdown-tile" key={key} aria-hidden="true">
-            <span className="countdown-value">{String(timeLeft[key]).padStart(2, '0')}</span>
-            <span className="countdown-unit">{unitLabel}</span>
+    <div
+      className={`countdown-slot ${timeLeft.done ? 'countdown-slot-leaving' : ''}`}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) {
+          setHidden(true)
+        }
+      }}
+    >
+      <div className="countdown-slot-inner">
+        <div className="countdown">
+          <span className="countdown-eyebrow">
+            <Snowflake size={14} />
+            Breeze 6 arrives Christmas Day
+          </span>
+          <div className="countdown-tiles" role="timer" aria-label={label}>
+            {countdownUnits.map(([key, unitLabel]) => (
+              <div className="countdown-tile" key={key} aria-hidden="true">
+                <span className="countdown-value">{String(timeLeft[key]).padStart(2, '0')}</span>
+                <span className="countdown-unit">{unitLabel}</span>
+              </div>
+            ))}
           </div>
-        ))}
+          <span className="countdown-caption">25 December, 00:00 GMT</span>
+        </div>
       </div>
-      <span className="countdown-caption">25 December, 00:00 GMT</span>
     </div>
   )
 }
