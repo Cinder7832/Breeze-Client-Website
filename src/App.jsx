@@ -9,6 +9,7 @@ import {
   Snowflake,
   X,
 } from 'lucide-react'
+import { fetchChangelog } from './changelog'
 import { SharedGameCard, getBreezeGameUrl, getSharedGameId, useSharedGame } from './SharedGame'
 import { breezeSixLaunchAt, siteConfig, versions } from './siteData'
 import { getReleaseDownloadUrl, supabase } from './supabase'
@@ -78,8 +79,31 @@ function useBreezeSixLaunched() {
   return launched
 }
 
+// The full changelogs of the released versions that have one, by version.
+function useFullChangelogs(launched) {
+  const [changelogs, setChangelogs] = useState({})
+
+  useEffect(() => {
+    let cancelled = false
+    versions
+      .filter((version) => version.hasFullChangelog && (launched || !version.launchAt))
+      .forEach(async ({ version }) => {
+        const sections = await fetchChangelog(version)
+        if (sections && !cancelled) {
+          setChangelogs((current) => ({ ...current, [version]: sections }))
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [launched])
+
+  return changelogs
+}
+
 function useLiveVersions() {
   const launched = useBreezeSixLaunched()
+  const fullChangelogs = useFullChangelogs(launched)
   const [githubReleases, setGitHubReleases] = useState(null)
   const [fallbackCounts, setFallbackCounts] = useState({})
 
@@ -93,6 +117,7 @@ function useLiveVersions() {
       const githubCount = installerDownloadCount(release)
       return {
         ...version,
+        sections: fullChangelogs[version.version] ?? version.sections,
         // Once Breeze 6 is out, every version before it is unsupported.
         label: launched && index > 0 ? 'Unsupported' : version.label,
         // A timed launch keeps its launch date: its GitHub release goes up a little earlier.
@@ -105,7 +130,7 @@ function useLiveVersions() {
             : version.downloadUrl,
       }
     })
-  }, [fallbackCounts, githubReleases, launched])
+  }, [fallbackCounts, fullChangelogs, githubReleases, launched])
 
   const loadFallbackCounts = useCallback(async () => {
     const { data, error } = await supabase.from('release_downloads').select('version, download_count')
@@ -566,10 +591,49 @@ function LatestSparkle() {
   )
 }
 
+// One area of a full changelog, folded until it is opened; its changes render only while open.
+function ChangelogArea({ section }) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <details className="changelog-area" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>
+        <ChevronDown size={16} />
+        <span>{section.heading}</span>
+        <span className="changelog-count">
+          {section.items.length} {section.items.length === 1 ? 'change' : 'changes'}
+        </span>
+      </summary>
+      {open ? (
+        <div className="changelog-area-body">
+          {section.groups.map((group, groupIndex) => (
+            <div className="changelog-group" key={groupIndex}>
+              {group.heading ? <h5>{group.heading}</h5> : null}
+              {group.topics.map((topic, topicIndex) => (
+                <div key={topicIndex}>
+                  {topic.heading ? <h6>{topic.heading}</h6> : null}
+                  <ul>
+                    {topic.items.map((item, itemIndex) => (
+                      <li key={itemIndex}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </details>
+  )
+}
+
 function VersionCard({ release, delay = 0 }) {
   const [expanded, setExpanded] = useState(false)
-  const visibleSections = release.sections.slice(0, 2)
-  const extraSections = release.sections.slice(2)
+  // A full changelog opens with its headline features; the rest is one folded area each.
+  const isFullChangelog = Boolean(release.sections[0]?.groups)
+  const visibleCount = isFullChangelog ? 1 : 2
+  const visibleSections = release.sections.slice(0, visibleCount)
+  const extraSections = release.sections.slice(visibleCount)
 
   return (
     <Reveal as="article" className="version-card" delay={delay}>
@@ -641,16 +705,20 @@ function VersionCard({ release, delay = 0 }) {
         {extraSections.length > 0 ? (
           <div className={`release-notes-extra ${expanded ? 'expanded' : ''}`}>
             <div className="release-notes-extra-inner">
-              {extraSections.map((section) => (
-                <section key={section.heading}>
-                  <h5>{section.heading}</h5>
-                  <ul>
-                    {section.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
+              {extraSections.map((section) =>
+                section.groups ? (
+                  <ChangelogArea key={section.heading} section={section} />
+                ) : (
+                  <section key={section.heading}>
+                    <h5>{section.heading}</h5>
+                    <ul>
+                      {section.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ),
+              )}
             </div>
           </div>
         ) : null}
@@ -659,7 +727,7 @@ function VersionCard({ release, delay = 0 }) {
       {extraSections.length > 0 ? (
         <button className="show-more" type="button" onClick={() => setExpanded((value) => !value)}>
           <ChevronDown size={17} className={expanded ? 'rotated' : ''} />
-          {expanded ? 'Show less' : 'Show more'}
+          {expanded ? 'Show less' : isFullChangelog ? 'Show full changelog' : 'Show more'}
         </button>
       ) : null}
     </Reveal>
