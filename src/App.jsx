@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Calendar,
   ChevronDown,
@@ -591,39 +591,90 @@ function LatestSparkle() {
   )
 }
 
-// One area of a full changelog, folded until it is opened; its changes render only while open.
+// One area of a full changelog, folded until it is opened. Its changes render from the moment it
+// opens until it has finished closing, so both directions animate.
 function ChangelogArea({ section }) {
   const [open, setOpen] = useState(false)
+  const [rendered, setRendered] = useState(false)
+  const contentId = useId()
+  const contentRef = useRef(null)
+  // Where a slide that was interrupted had got to, so the next one carries on from there.
+  const interruptedRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const content = contentRef.current
+    if (!rendered || !content) {
+      return undefined
+    }
+
+    // Areas are many screens tall. Sliding only the first screenful keeps the movement visible;
+    // the rest is below the fold when it appears or goes.
+    const unfolded = { height: `${Math.min(content.scrollHeight, window.innerHeight)}px`, opacity: 1 }
+    const folded = { height: '0px', opacity: 0 }
+    const from = interruptedRef.current ?? (open ? folded : unfolded)
+    interruptedRef.current = null
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const slide = content.animate([from, open ? unfolded : folded], {
+      duration: reducedMotion ? 1 : 320,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: open ? 'none' : 'forwards',
+    })
+    slide.onfinish = () => {
+      if (!open) {
+        setRendered(false)
+      }
+    }
+
+    return () => {
+      if (slide.playState === 'running') {
+        const { height, opacity } = window.getComputedStyle(content)
+        interruptedRef.current = { height, opacity }
+      }
+      slide.cancel()
+    }
+  }, [open, rendered])
 
   return (
-    <details className="changelog-area" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>
+    <div className={`changelog-area ${open ? 'open' : ''}`}>
+      <button
+        className="changelog-area-toggle"
+        type="button"
+        aria-expanded={open}
+        aria-controls={contentId}
+        onClick={() => {
+          setRendered(true)
+          setOpen(!open)
+        }}
+      >
         <ChevronDown size={16} />
         <span>{section.heading}</span>
         <span className="changelog-count">
           {section.items.length} {section.items.length === 1 ? 'change' : 'changes'}
         </span>
-      </summary>
-      {open ? (
-        <div className="changelog-area-body">
-          {section.groups.map((group, groupIndex) => (
-            <div className="changelog-group" key={groupIndex}>
-              {group.heading ? <h5>{group.heading}</h5> : null}
-              {group.topics.map((topic, topicIndex) => (
-                <div key={topicIndex}>
-                  {topic.heading ? <h6>{topic.heading}</h6> : null}
-                  <ul>
-                    {topic.items.map((item, itemIndex) => (
-                      <li key={itemIndex}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </details>
+      </button>
+      <div className="changelog-area-content" id={contentId} ref={contentRef}>
+        {rendered ? (
+          <div className="changelog-area-body">
+            {section.groups.map((group, groupIndex) => (
+              <div className="changelog-group" key={groupIndex}>
+                {group.heading ? <h5>{group.heading}</h5> : null}
+                {group.topics.map((topic, topicIndex) => (
+                  <div key={topicIndex}>
+                    {topic.heading ? <h6>{topic.heading}</h6> : null}
+                    <ul>
+                      {topic.items.map((item, itemIndex) => (
+                        <li key={itemIndex}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </div>
   )
 }
 
