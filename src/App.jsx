@@ -316,12 +316,16 @@ function Header({ onNavigate }) {
       <nav className="nav-links" aria-label="Primary navigation">
         <div className="nav-dropdown">
           <button className="nav-dropdown-trigger" type="button" aria-haspopup="true">
-            Other Projects
+            More
             <ChevronDown size={14} />
           </button>
           <div className="nav-dropdown-menu" role="menu">
             <a href={siteConfig.dailiedUrl} target="_blank" rel="noreferrer" role="menuitem">
               Dailied
+            </a>
+            <div className="nav-dropdown-divider" role="separator" />
+            <a href={siteConfig.portfolioUrl} target="_blank" rel="noreferrer" role="menuitem">
+              Portfolio
             </a>
           </div>
         </div>
@@ -781,8 +785,6 @@ function VersionCard({ release, delay = 0 }) {
         </div>
       </div>
 
-      <h4>{release.title}</h4>
-
       <div className="release-notes">
         {visibleSections.map((section) => (
           <section key={section.heading}>
@@ -841,7 +843,6 @@ function VersionHistory({ releases }) {
         release.version,
         release.label,
         release.date,
-        release.title,
         ...release.sections.flatMap((section) => [section.heading, ...section.items]),
       ]
         .filter(Boolean)

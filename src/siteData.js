@@ -1,8 +1,9 @@
 export const siteConfig = {
   name: 'Breeze Client',
-  tagline: 'Launcher for games, apps and socials',
+  tagline: 'A Windows launcher for games and apps, with friends, chat and voice calls built in',
   githubUrl: 'https://github.com/Cinder7832/Breeze-Client',
   dailiedUrl: 'https://cinder7832.github.io/Dailied/',
+  portfolioUrl: 'https://cinder7832.github.io/Portfolio/',
   gamesCatalogueUrl:
     'https://raw.githubusercontent.com/Cinder7832/Breeze-Client/main/catalogue/games.json',
   appsCatalogueUrl:
@@ -49,7 +50,6 @@ export const versions = [
     directDownload: true,
     // The full list is the app's own changelog; the sections below show until it has loaded.
     hasFullChangelog: true,
-    title: 'Breeze Client 6.0.0 Update',
     sections: [
       {
         heading: 'Headline Features',
@@ -80,7 +80,6 @@ export const versions = [
     date: 'May 28, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v5.0.1'],
-    title: 'Breeze Client 5.0.1 Update',
     sections: [
       {
         heading: 'Headline Features',
@@ -123,7 +122,6 @@ export const versions = [
     date: 'May 18, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v5.0.0'],
-    title: 'Breeze Client 5.0.0 Update',
     sections: [
       {
         heading: 'Headline Features',
@@ -158,7 +156,6 @@ export const versions = [
     date: 'Apr 14, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v4.0.1'],
-    title: 'Headline Features and Fixes',
     sections: [
       {
         heading: 'Improvements',
@@ -184,7 +181,6 @@ export const versions = [
     date: 'Apr 3, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v4.0.0'],
-    title: 'Breeze Client 4.0.0 Update',
     sections: [
       {
         heading: 'Headline Features',
@@ -212,7 +208,6 @@ export const versions = [
     date: 'Apr 1, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v3.0.2'],
-    title: 'Maintenance Update',
     sections: [
       {
         heading: 'Changes',
@@ -230,7 +225,6 @@ export const versions = [
     date: 'Apr 10, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v3.0.1'],
-    title: 'Small Fixes',
     sections: [
       {
         heading: 'Changes',
@@ -248,7 +242,6 @@ export const versions = [
     date: 'Apr 10, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v3.0.0'],
-    title: 'Breeze Client 3.0.0 Update',
     sections: [
       {
         heading: 'Headline Features',
@@ -275,7 +268,6 @@ export const versions = [
     date: 'Apr 10, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v2.0.0'],
-    title: 'Breeze Client 2.0.0 Update',
     sections: [
       {
         heading: 'Changes',
