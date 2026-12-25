@@ -973,6 +973,18 @@ button {
   gap: 12px;
 }
 
+/* A short list of results must not shorten the page so far that the search box jumps. */
+.version-section.searching {
+  min-height: 100vh;
+}
+
+/* Once searched, the cards move with the search (listFilterMotion.js) instead of on scroll. */
+.versions-list.searched > .version-card {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
 .version-card {
   padding: 22px 24px;
   border-radius: 18px;
@@ -1304,6 +1316,14 @@ button {
   font-size: var(--type-body-size);
   line-height: var(--type-body-leading);
   text-align: center;
+  animation: empty-state-in 280ms cubic-bezier(.22, .72, .2, 1) both;
+}
+
+@keyframes empty-state-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
 }
 
 /* Holds the countdown's space so that it can close smoothly once the timer has faded out. */

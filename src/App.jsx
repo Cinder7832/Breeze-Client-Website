@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { fetchChangelog } from './changelog'
 import { SharedGameCard, getBreezeGameUrl, getSharedGameId, useSharedGame } from './SharedGame'
+import { captureListMotion } from './listFilterMotion'
 import { breezeSixLaunchAt, siteConfig, versions } from './siteData'
 import { getReleaseDownloadUrl, supabase } from './supabase'
 
@@ -723,7 +724,7 @@ function ChangelogArea({ section }) {
   )
 }
 
-function VersionCard({ release, delay = 0 }) {
+function VersionCard({ release, delay = 0, hidden = false }) {
   const [expanded, setExpanded] = useState(false)
   // A full changelog opens with its headline features; the rest is one folded area each.
   const isFullChangelog = Boolean(release.sections[0]?.groups)
@@ -732,7 +733,7 @@ function VersionCard({ release, delay = 0 }) {
   const extraSections = release.sections.slice(visibleCount)
 
   return (
-    <Reveal as="article" className="version-card" delay={delay}>
+    <Reveal as="article" className="version-card" delay={delay} hidden={hidden}>
       <div className="version-topline">
         <div className="version-title-row">
           <h3>{release.version}</h3>
@@ -830,6 +831,21 @@ function VersionCard({ release, delay = 0 }) {
 
 function VersionHistory({ releases }) {
   const [query, setQuery] = useState('')
+  const [hasSearched, setHasSearched] = useState(false)
+  const listRef = useRef(null)
+  const playMotionRef = useRef(null)
+
+  // Only the visitor's own searching animates, never live release data arriving.
+  const search = (nextQuery) => {
+    playMotionRef.current = captureListMotion(listRef.current)
+    setHasSearched(true)
+    setQuery(nextQuery)
+  }
+
+  useLayoutEffect(() => {
+    playMotionRef.current?.()
+    playMotionRef.current = null
+  }, [query])
 
   const filteredVersions = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
@@ -854,7 +870,7 @@ function VersionHistory({ releases }) {
   }, [query, releases])
 
   return (
-    <section className="section version-section" id="versions">
+    <section className={`section version-section ${query ? 'searching' : ''}`} id="versions">
       <Reveal className="section-heading version-heading">
         <h2>Version History</h2>
       </Reveal>
@@ -866,25 +882,27 @@ function VersionHistory({ releases }) {
           aria-label="Search versions or changes"
           placeholder="Search versions or changes..."
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => search(event.target.value)}
         />
         <button
           className="search-clear"
           type="button"
           aria-label="Clear search"
           disabled={!query}
-          onClick={() => setQuery('')}
+          onClick={() => search('')}
         >
           <X size={12} />
         </button>
       </Reveal>
 
-      <div className="versions-list">
-        {filteredVersions.map((release, index) => (
+      {/* Versions that don't match are hidden, not removed, so they keep their open changelogs. */}
+      <div className={`versions-list ${hasSearched ? 'searched' : ''}`} ref={listRef}>
+        {releases.map((release, index) => (
           <VersionCard
             key={release.version}
             release={release}
             delay={Math.min(index * 55, 220)}
+            hidden={!filteredVersions.includes(release)}
           />
         ))}
       </div>
