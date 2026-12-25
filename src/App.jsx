@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Calendar,
   ChevronDown,
@@ -422,41 +422,82 @@ function ChristmasCountdown() {
   )
 }
 
-// Flakes are spread down the whole page (so they scroll with it) and laid out once so they
-// keep their places across renders. Each one fades in, falls a screen height and fades out.
-const snowflakes = Array.from({ length: 160 }, (_, index) => {
-  const random = (offset) => {
-    const x = Math.sin(index * 12.9898 + offset * 78.233) * 43758.5453
-    return x - Math.floor(x)
-  }
-  return {
-    left: `${(random(1) * 100).toFixed(2)}%`,
-    top: `${(random(7) * 100).toFixed(2)}%`,
-    size: `${(2 + random(2) * 4).toFixed(1)}px`,
-    duration: `${(9 + random(3) * 12).toFixed(1)}s`,
-    delay: `${(-random(4) * 20).toFixed(1)}s`,
-    drift: `${(random(5) * 60 - 30).toFixed(0)}px`,
-    opacity: (0.25 + random(6) * 0.5).toFixed(2),
-  }
+// The page is divided into bands of snow, each with its own flakes at fixed places. The flakes
+// scroll with the page but don't depend on its height, so nothing shifts or thins out when the
+// page grows (opening a changelog area). Only the bands around the screen are drawn.
+const snowBandHeight = 1200
+const flakesPerSnowBand = 40
+
+function getSnowflakes(band) {
+  return Array.from({ length: flakesPerSnowBand }, (_, flakeIndex) => {
+    const index = band * flakesPerSnowBand + flakeIndex
+    const random = (offset) => {
+      const x = Math.sin(index * 12.9898 + offset * 78.233) * 43758.5453
+      return x - Math.floor(x)
+    }
+    return {
+      left: `${(random(1) * 100).toFixed(2)}%`,
+      top: `${((band + random(7)) * snowBandHeight).toFixed(0)}px`,
+      size: `${(2 + random(2) * 4).toFixed(1)}px`,
+      duration: `${(9 + random(3) * 12).toFixed(1)}s`,
+      delay: `${(-random(4) * 20).toFixed(1)}s`,
+      drift: `${(random(5) * 60 - 30).toFixed(0)}px`,
+      opacity: (0.25 + random(6) * 0.5).toFixed(2),
+    }
+  })
+}
+
+const SnowBand = memo(function SnowBand({ band }) {
+  return getSnowflakes(band).map((flake, index) => (
+    <span
+      key={index}
+      style={{
+        left: flake.left,
+        top: flake.top,
+        width: flake.size,
+        height: flake.size,
+        '--snow-opacity': flake.opacity,
+        animationDuration: flake.duration,
+        animationDelay: flake.delay,
+        '--snow-drift': flake.drift,
+      }}
+    />
+  ))
 })
 
+// A flake falls from 60vh above its place to 60vh below it, so a screen's margin either way
+// covers every flake that can be seen.
+function getSnowBands() {
+  const { innerHeight, scrollY } = window
+  return {
+    first: Math.max(0, Math.floor((scrollY - innerHeight) / snowBandHeight)),
+    last: Math.floor((scrollY + innerHeight * 2) / snowBandHeight),
+  }
+}
+
 function Snowfall() {
+  const [bands, setBands] = useState(getSnowBands)
+
+  useEffect(() => {
+    const update = () => {
+      const next = getSnowBands()
+      setBands((current) =>
+        current.first === next.first && current.last === next.last ? current : next,
+      )
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
   return (
     <div className="snowfall" aria-hidden="true">
-      {snowflakes.map((flake, index) => (
-        <span
-          key={index}
-          style={{
-            left: flake.left,
-            top: flake.top,
-            width: flake.size,
-            height: flake.size,
-            '--snow-opacity': flake.opacity,
-            animationDuration: flake.duration,
-            animationDelay: flake.delay,
-            '--snow-drift': flake.drift,
-          }}
-        />
+      {Array.from({ length: bands.last - bands.first + 1 }, (_, index) => (
+        <SnowBand key={bands.first + index} band={bands.first + index} />
       ))}
     </div>
   )
