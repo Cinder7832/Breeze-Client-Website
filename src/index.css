@@ -969,6 +969,7 @@ button {
 }
 
 .versions-list {
+  position: relative;
   display: grid;
   gap: 12px;
 }
@@ -982,6 +983,8 @@ button {
 .versions-list.searched > .version-card {
   opacity: 1;
   transform: none;
+  /* Cards can be many screens tall: scaling from their middle would shift the part on screen. */
+  transform-origin: top;
   transition: none;
 }
 
@@ -1316,7 +1319,7 @@ button {
   font-size: var(--type-body-size);
   line-height: var(--type-body-leading);
   text-align: center;
-  animation: empty-state-in 280ms cubic-bezier(.22, .72, .2, 1) both;
+  animation: empty-state-in 280ms cubic-bezier(.22, .72, .2, 1) 120ms both;
 }
 
 @keyframes empty-state-in {
