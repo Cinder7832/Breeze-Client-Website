@@ -13,9 +13,6 @@ export const siteConfig = {
     'https://github.com/Cinder7832/Breeze-Client/releases/download/v5.0.1/Breeze.Client.Setup.5.0.1.exe',
 }
 
-// Breeze 6 launches as Christmas Day begins, at midnight UK time (GMT, so UTC in December).
-export const breezeSixLaunchAt = Date.UTC(2026, 11, 25, 0, 0, 0)
-
 const downloadUrls = {
   'v6.0.0':
     'https://github.com/Cinder7832/Breeze-Client/releases/download/v6.0.0/Breeze.Client.Setup.v6.0.0.exe',
@@ -37,13 +34,14 @@ const downloadUrls = {
     'https://github.com/Cinder7832/Breeze-Client/releases/download/v2.0.0/Nexus.Launcher.Setup.2.0.0.exe',
 }
 
+// Newest first. Give a version `label: 'Unsupported'` once it stops being supported; without a label
+// it shows none.
 export const versions = [
   {
     version: 'v6.0.0',
-    label: 'Latest',
-    // Hidden until this moment, when it takes over as the latest version.
-    launchAt: breezeSixLaunchAt,
     date: 'Dec 25, 2026',
+    // Its GitHub release went up late on Dec 24, just before the launch.
+    fixedDate: true,
     downloads: 0,
     downloadUrl: downloadUrls['v6.0.0'],
     // Linked straight to GitHub, whose own count is the one the site shows.
@@ -76,7 +74,7 @@ export const versions = [
   },
   {
     version: 'v5.0.1',
-    label: 'Latest',
+    label: 'Unsupported',
     date: 'May 28, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v5.0.1'],
@@ -119,6 +117,7 @@ export const versions = [
   },
   {
     version: 'v5.0.0',
+    label: 'Unsupported',
     date: 'May 18, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v5.0.0'],
@@ -153,6 +152,7 @@ export const versions = [
   },
   {
     version: 'v4.0.1',
+    label: 'Unsupported',
     date: 'Apr 14, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v4.0.1'],
@@ -178,6 +178,7 @@ export const versions = [
   },
   {
     version: 'v4.0.0',
+    label: 'Unsupported',
     date: 'Apr 3, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v4.0.0'],

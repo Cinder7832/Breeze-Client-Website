@@ -6,13 +6,12 @@ import {
   Download,
   History,
   Search,
-  Snowflake,
   X,
 } from 'lucide-react'
 import { fetchChangelog } from './changelog'
 import { SharedGameCard, getBreezeGameUrl, getSharedGameId, useSharedGame } from './SharedGame'
 import { captureListMotion } from './listFilterMotion'
-import { breezeSixLaunchAt, siteConfig, versions } from './siteData'
+import { siteConfig, versions } from './siteData'
 import { getReleaseDownloadUrl, supabase } from './supabase'
 
 const assetBaseUrl = import.meta.env.BASE_URL
@@ -65,29 +64,14 @@ async function fetchAllGitHubReleases(signal) {
   return releases
 }
 
-// Turns true the moment the countdown reaches 0, without a reload.
-function useBreezeSixLaunched() {
-  const [launched, setLaunched] = useState(() => Date.now() >= breezeSixLaunchAt)
-
-  useEffect(() => {
-    if (launched) {
-      return undefined
-    }
-    const checkId = window.setInterval(() => setLaunched(Date.now() >= breezeSixLaunchAt), 1000)
-    return () => window.clearInterval(checkId)
-  }, [launched])
-
-  return launched
-}
-
-// The full changelogs of the released versions that have one, by version.
-function useFullChangelogs(launched) {
+// The full changelogs of the versions that have one, by version.
+function useFullChangelogs() {
   const [changelogs, setChangelogs] = useState({})
 
   useEffect(() => {
     let cancelled = false
     versions
-      .filter((version) => version.hasFullChangelog && (launched || !version.launchAt))
+      .filter((version) => version.hasFullChangelog)
       .forEach(async ({ version }) => {
         const sections = await fetchChangelog(version)
         if (sections && !cancelled) {
@@ -97,32 +81,28 @@ function useFullChangelogs(launched) {
     return () => {
       cancelled = true
     }
-  }, [launched])
+  }, [])
 
   return changelogs
 }
 
 function useLiveVersions() {
-  const launched = useBreezeSixLaunched()
-  const fullChangelogs = useFullChangelogs(launched)
+  const fullChangelogs = useFullChangelogs()
   const [githubReleases, setGitHubReleases] = useState(null)
   const [fallbackCounts, setFallbackCounts] = useState({})
 
   const liveVersions = useMemo(() => {
     const releasesByTag = new Map((githubReleases ?? []).map((release) => [release.tag_name, release]))
 
-    const releasedVersions = versions.filter((version) => launched || !version.launchAt)
-
-    return releasedVersions.map((version, index) => {
+    return versions.map((version, index) => {
       const release = releasesByTag.get(version.version)
       const githubCount = installerDownloadCount(release)
       return {
         ...version,
         sections: fullChangelogs[version.version] ?? version.sections,
-        // Once Breeze 6 is out, every version before it is unsupported.
-        label: launched && index > 0 ? 'Unsupported' : version.label,
-        // A timed launch keeps its launch date: its GitHub release goes up a little earlier.
-        date: release?.published_at && !version.launchAt ? formatReleaseDate(release.published_at) : version.date,
+        // The newest version is always "Latest"; older ones show the label siteData.js gives them.
+        label: index === 0 ? 'Latest' : version.label,
+        date: release?.published_at && !version.fixedDate ? formatReleaseDate(release.published_at) : version.date,
         // GitHub when it answered; the site's own click count only while it can't be reached.
         downloads: githubCount ?? fallbackCounts[version.version] ?? null,
         downloadUrl:
@@ -131,7 +111,7 @@ function useLiveVersions() {
             : version.downloadUrl,
       }
     })
-  }, [fallbackCounts, fullChangelogs, githubReleases, launched])
+  }, [fallbackCounts, fullChangelogs, githubReleases])
 
   const loadFallbackCounts = useCallback(async () => {
     const { data, error } = await supabase.from('release_downloads').select('version, download_count')
@@ -350,83 +330,6 @@ function Header({ onNavigate }) {
   )
 }
 
-function getTimeLeft(now) {
-  const remaining = Math.max(0, breezeSixLaunchAt - now)
-  const totalSeconds = Math.floor(remaining / 1000)
-
-  return {
-    done: remaining === 0,
-    days: Math.floor(totalSeconds / 86_400),
-    hours: Math.floor((totalSeconds % 86_400) / 3_600),
-    minutes: Math.floor((totalSeconds % 3_600) / 60),
-    seconds: totalSeconds % 60,
-  }
-}
-
-function useTimeLeft() {
-  const [timeLeft, setTimeLeft] = useState(() => getTimeLeft(Date.now()))
-
-  useEffect(() => {
-    if (timeLeft.done) {
-      return undefined
-    }
-
-    const tickId = window.setInterval(() => setTimeLeft(getTimeLeft(Date.now())), 1000)
-    return () => window.clearInterval(tickId)
-  }, [timeLeft.done])
-
-  return timeLeft
-}
-
-const countdownUnits = [
-  ['days', 'Days'],
-  ['hours', 'Hours'],
-  ['minutes', 'Minutes'],
-  ['seconds', 'Seconds'],
-]
-
-// At launch the timer fades out and its space closes up, leaving the hero as it is without a
-// timer. Pages opened after launch never show it.
-function ChristmasCountdown() {
-  const timeLeft = useTimeLeft()
-  const [hidden, setHidden] = useState(timeLeft.done)
-
-  if (hidden) {
-    return null
-  }
-
-  const label = `${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes until Breeze 6`
-
-  return (
-    <div
-      className={`countdown-slot ${timeLeft.done ? 'countdown-slot-leaving' : ''}`}
-      onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget) {
-          setHidden(true)
-        }
-      }}
-    >
-      <div className="countdown-slot-inner">
-        <div className="countdown">
-          <span className="countdown-eyebrow">
-            <Snowflake size={14} />
-            Breeze 6 arrives Christmas Day
-          </span>
-          <div className="countdown-tiles" role="timer" aria-label={label}>
-            {countdownUnits.map(([key, unitLabel]) => (
-              <div className="countdown-tile" key={key} aria-hidden="true">
-                <span className="countdown-value">{String(timeLeft[key]).padStart(2, '0')}</span>
-                <span className="countdown-unit">{unitLabel}</span>
-              </div>
-            ))}
-          </div>
-          <span className="countdown-caption">25 December, 00:00 GMT</span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // The page is divided into bands of snow, each with its own flakes at fixed places. The flakes
 // scroll with the page but don't depend on its height, so nothing shifts or thins out when the
 // page grows (opening a changelog area). Only the bands around the screen are drawn.
@@ -574,10 +477,7 @@ function Hero({
             coverUrl={sharedGame.coverUrl}
           />
         ) : (
-          <>
-            <p>{siteConfig.tagline}</p>
-            <ChristmasCountdown />
-          </>
+          <p>{siteConfig.tagline}</p>
         )}
         <a
           className={`download-button ${hasDownloaded ? 'download-button-complete' : ''}`}

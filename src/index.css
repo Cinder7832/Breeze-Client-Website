@@ -639,7 +639,7 @@ button {
   line-height: var(--type-body-lg-leading);
 }
 
-/* Shown in place of the tagline and countdown when the page is opened from a game link. */
+/* Shown in place of the tagline when the page is opened from a game link. */
 .shared-game {
   display: flex;
   width: min(520px, 100%);
@@ -1329,119 +1329,6 @@ button {
   }
 }
 
-/* Holds the countdown's space so that it can close smoothly once the timer has faded out. */
-.countdown-slot {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-
-.countdown-slot-inner {
-  display: flow-root;
-  min-height: 0;
-}
-
-.countdown-slot-leaving {
-  pointer-events: none;
-  animation: countdown-close 600ms 500ms var(--ease-out) forwards;
-}
-
-.countdown-slot-leaving .countdown-slot-inner {
-  animation: countdown-fade 500ms ease-in-out forwards;
-}
-
-@keyframes countdown-fade {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes countdown-close {
-  to {
-    grid-template-rows: 0fr;
-  }
-}
-
-/* Christmas countdown to Breeze 6: frosted Breeze tiles with a warm festive glow. */
-.countdown {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  margin: 4px 0 36px;
-}
-
-.countdown-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .055);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
-  color: var(--text-secondary);
-  font-size: var(--type-label-sm-size);
-  font-weight: var(--type-label-sm-weight);
-  line-height: var(--type-label-sm-leading);
-}
-
-.countdown-eyebrow svg {
-  width: 14px;
-  height: 14px;
-  color: #ff8a9a;
-}
-
-.countdown-tiles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.countdown-tile {
-  position: relative;
-  display: flex;
-  width: 132px;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 18px 10px 16px;
-  overflow: hidden;
-  border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03)),
-    rgba(14, 16, 24, .45);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .07),
-    0 18px 46px rgba(0, 0, 0, .22);
-  backdrop-filter: var(--nxFloatingSurfaceBlur);
-  -webkit-backdrop-filter: var(--nxFloatingSurfaceBlur);
-}
-
-.countdown-value {
-  color: var(--text-primary);
-  font-size: 56px;
-  font-weight: 700;
-  line-height: 64px;
-  font-variant-numeric: tabular-nums;
-}
-
-.countdown-unit {
-  color: var(--text-muted);
-  font-size: var(--type-label-sm-size);
-  font-weight: var(--type-label-sm-weight);
-  line-height: var(--type-label-sm-leading);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-}
-
-.countdown-caption {
-  color: var(--text-faint);
-  font-size: var(--type-caption-size);
-  font-weight: var(--type-caption-weight);
-  line-height: var(--type-caption-leading);
-  font-variant-numeric: tabular-nums;
-}
-
 /* One string of Christmas lights sagging from the bottom of the header. */
 .header-lights {
   position: absolute;
@@ -1510,27 +1397,6 @@ button {
   100% {
     opacity: 0;
     transform: translate3d(var(--snow-drift, 0), 60vh, 0);
-  }
-}
-
-@media (max-width: 640px) {
-  .countdown-tiles {
-    gap: 8px;
-  }
-
-  .countdown-tile {
-    width: 74px;
-    padding: 12px 4px 10px;
-    border-radius: 14px;
-  }
-
-  .countdown-value {
-    font-size: 30px;
-    line-height: 36px;
-  }
-
-  .countdown-unit {
-    font-size: var(--type-badge-size);
   }
 }
 
