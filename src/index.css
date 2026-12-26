@@ -96,24 +96,59 @@ body {
   background: transparent;
 }
 
-/* Thin scrollbar, like the app. */
+/* The app's scrollbar (styles/shared/scrollbars.css): a thin line without arrows, hidden until
+   scrollbarActivity.js finds the page in use. Registered as a colour so that it can fade. */
+@property --scrollbar-thumb {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+html {
+  --scrollbar-thumb: rgba(40, 43, 54, 0);
+  transition: --scrollbar-thumb 380ms ease-in-out;
+}
+
+html.scrollbar-active {
+  --scrollbar-thumb: rgba(40, 43, 54, .92);
+  transition-duration: 120ms;
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 3px;
+  height: 3px;
   background: transparent;
 }
 
 ::-webkit-scrollbar-button {
   display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(40, 43, 54, .92);
+  background: var(--scrollbar-thumb);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(52, 56, 70, 1);
+  background: rgba(40, 43, 54, .97);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: rgb(40, 43, 54);
+}
+
+/* Firefox. Elsewhere these would bring back the system scrollbar with its arrows. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
 }
 
 ::selection {
@@ -720,6 +755,40 @@ button {
   transform: translateY(3px) scale(0.82);
 }
 
+/* The download's size after a thin divider, like the app's Store buttons
+   (catalogue-card-interactions.css .nxStoreActionMeta). */
+.download-button .download-size,
+.small-download .download-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+  line-height: var(--type-caption-leading);
+  font-variant-numeric: tabular-nums;
+  opacity: .76;
+}
+
+.download-size::before {
+  width: 1px;
+  height: 12px;
+  flex: 0 0 auto;
+  background: currentColor;
+  content: "";
+  opacity: .42;
+}
+
+/* In step with the hero button's larger label. */
+.download-button .download-size {
+  gap: 10px;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+}
+
+.download-button .download-size::before {
+  height: 14px;
+}
+
 /* The hero download is the app's Play/Download button: the violet brand material. */
 .download-button {
   min-width: min(300px, 100%);
@@ -1087,9 +1156,9 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 14px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--nx-action-bg);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .065),
@@ -1127,6 +1196,23 @@ button {
   box-shadow:
     var(--nx-action-focus-ring),
     inset 0 1px 0 rgba(255, 255, 255, .065);
+}
+
+/* The newest version's download: the violet brand material, like the hero's. */
+.small-download-latest {
+  background: var(--nx-action-brand-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  color: #fff;
+}
+
+.small-download-latest:hover {
+  background: var(--nx-action-brand-bg-hover);
+}
+
+.small-download-latest:focus-visible {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .16),
+    0 0 0 3px rgba(124, 92, 255, .35);
 }
 
 .small-download-disabled,
@@ -1619,8 +1705,8 @@ button {
 
   .version-meta {
     display: grid;
-    justify-content: start;
-    grid-template-columns: 1fr 1fr;
+    /* The download count sits right after the date, as on wider screens. */
+    grid-template-columns: auto 1fr;
   }
 
   .small-download {

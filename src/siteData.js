@@ -44,6 +44,8 @@ export const versions = [
     fixedDate: true,
     downloads: 0,
     downloadUrl: downloadUrls['v6.0.0'],
+    // Shown until GitHub has answered with the installer's own size.
+    downloadSizeBytes: 127_898_260,
     // Linked straight to GitHub, whose own count is the one the site shows.
     directDownload: true,
     // The full list is the app's own changelog; the sections below show until it has loaded.
@@ -78,6 +80,7 @@ export const versions = [
     date: 'May 28, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v5.0.1'],
+    downloadSizeBytes: 76_937_409,
     sections: [
       {
         heading: 'Headline Features',
@@ -121,6 +124,7 @@ export const versions = [
     date: 'May 18, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v5.0.0'],
+    downloadSizeBytes: 76_867_453,
     sections: [
       {
         heading: 'Headline Features',
@@ -156,6 +160,7 @@ export const versions = [
     date: 'Apr 14, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v4.0.1'],
+    downloadSizeBytes: 76_903_230,
     sections: [
       {
         heading: 'Improvements',
@@ -182,6 +187,7 @@ export const versions = [
     date: 'Apr 3, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v4.0.0'],
+    downloadSizeBytes: 76_896_665,
     sections: [
       {
         heading: 'Headline Features',
@@ -209,6 +215,7 @@ export const versions = [
     date: 'Apr 1, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v3.0.2'],
+    downloadSizeBytes: 76_867_722,
     sections: [
       {
         heading: 'Changes',
@@ -226,6 +233,7 @@ export const versions = [
     date: 'Apr 10, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v3.0.1'],
+    downloadSizeBytes: 76_866_119,
     sections: [
       {
         heading: 'Changes',
@@ -243,6 +251,7 @@ export const versions = [
     date: 'Apr 10, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v3.0.0'],
+    downloadSizeBytes: 76_859_296,
     sections: [
       {
         heading: 'Headline Features',
@@ -269,6 +278,7 @@ export const versions = [
     date: 'Apr 10, 2026',
     downloads: 0,
     downloadUrl: downloadUrls['v2.0.0'],
+    downloadSizeBytes: 76_826_689,
     sections: [
       {
         heading: 'Changes',

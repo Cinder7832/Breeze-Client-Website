@@ -33,15 +33,24 @@ function formatReleaseDate(date) {
   }).format(new Date(date))
 }
 
+function releaseInstallers(release) {
+  return (release?.assets ?? []).filter((asset) => /\.exe$/i.test(asset.name))
+}
+
 // Every real download of an installer ends at its GitHub release asset: the website's button
 // (through the download-release redirect), the client's own updater and direct links. So the
 // installer's GitHub count is the true total; .blockmap and latest.yml files are update metadata.
 function installerDownloadCount(release) {
-  const installers = (release?.assets ?? []).filter((asset) => /\.exe$/i.test(asset.name))
+  const installers = releaseInstallers(release)
   if (!installers.length) {
     return null
   }
   return installers.reduce((total, asset) => total + (asset.download_count ?? 0), 0)
+}
+
+// Written like the sizes on the app's Store buttons (catalogue-filter-model.js formatBytes).
+function formatDownloadSize(bytes) {
+  return bytes > 0 ? `${Math.round(bytes / 1024 ** 2)} MB` : ''
 }
 
 // The repo also holds every game's releases, so the launcher's can be past the first page.
@@ -105,6 +114,7 @@ function useLiveVersions() {
         date: release?.published_at && !version.fixedDate ? formatReleaseDate(release.published_at) : version.date,
         // GitHub when it answered; the site's own click count only while it can't be reached.
         downloads: githubCount ?? fallbackCounts[version.version] ?? null,
+        downloadSize: formatDownloadSize(releaseInstallers(release)[0]?.size ?? version.downloadSizeBytes),
         downloadUrl:
           version.downloadUrl && !version.directDownload
             ? getReleaseDownloadUrl(version.version)
@@ -495,8 +505,11 @@ function Hero({
         >
           <Download className="download-button-icon" size={20} />
           <span className="download-button-text">
-            {hasDownloaded ? 'Thanks for downloading!' : 'Download for Windows'}
+            {hasDownloaded ? 'Thanks for downloading!' : 'Download'}
           </span>
+          {latestRelease.downloadSize && !hasDownloaded ? (
+            <span className="download-size">{latestRelease.downloadSize}</span>
+          ) : null}
         </a>
         <span className="hero-version">
           {latestRelease.version} · {latestRelease.date}
@@ -624,7 +637,7 @@ function ChangelogArea({ section }) {
   )
 }
 
-function VersionCard({ release, delay = 0, hidden = false }) {
+function VersionCard({ release, isLatest = false, delay = 0, hidden = false }) {
   const [expanded, setExpanded] = useState(false)
   // A full changelog opens with its headline features; the rest is one folded area each.
   const isFullChangelog = Boolean(release.sections[0]?.groups)
@@ -666,12 +679,15 @@ function VersionCard({ release, delay = 0, hidden = false }) {
           ) : null}
           {release.downloadUrl ? (
             <a
-              className="small-download"
+              className={`small-download ${isLatest ? 'small-download-latest' : ''}`}
               href={release.downloadUrl}
               download
             >
               <Download size={16} />
               Download
+              {release.downloadSize ? (
+                <span className="download-size">{release.downloadSize}</span>
+              ) : null}
             </a>
           ) : (
             <span
@@ -801,6 +817,7 @@ function VersionHistory({ releases }) {
           <VersionCard
             key={release.version}
             release={release}
+            isLatest={index === 0}
             delay={Math.min(index * 55, 220)}
             hidden={!filteredVersions.includes(release)}
           />
