@@ -11,6 +11,7 @@ import {
 import { fetchChangelog } from './changelog'
 import { SharedGameCard, getBreezeGameUrl, getSharedGameId, useSharedGame } from './SharedGame'
 import { captureListMotion } from './listFilterMotion'
+import { cacheReleases, readCachedReleases } from './releaseCache'
 import { siteConfig, versions } from './siteData'
 import { getReleaseDownloadUrl, supabase } from './supabase'
 
@@ -23,6 +24,12 @@ function scrollToSection(sectionId) {
 // GitHub allows 60 unauthenticated API requests an hour per visitor; a refresh costs one or two.
 const releaseRefreshIntervalMs = 5 * 60_000
 const githubReleasesPageLimit = 5
+
+// Slightly under the refresh interval, so that a timer firing a moment early still refreshes.
+function isFresh(cached) {
+  const age = Date.now() - (cached?.savedAt ?? 0)
+  return age >= 0 && age < releaseRefreshIntervalMs - 5_000
+}
 
 function formatReleaseDate(date) {
   return new Intl.DateTimeFormat('en-US', {
@@ -97,7 +104,7 @@ function useFullChangelogs() {
 
 function useLiveVersions() {
   const fullChangelogs = useFullChangelogs()
-  const [githubReleases, setGitHubReleases] = useState(null)
+  const [githubReleases, setGitHubReleases] = useState(() => readCachedReleases()?.releases ?? null)
   const [fallbackCounts, setFallbackCounts] = useState({})
 
   const liveVersions = useMemo(() => {
@@ -139,8 +146,16 @@ function useLiveVersions() {
       if (document.hidden) {
         return
       }
+      // Reloads, other tabs and coming back to this one reuse a recent answer.
+      const cached = readCachedReleases()
+      if (isFresh(cached)) {
+        setGitHubReleases(cached.releases)
+        return
+      }
       try {
-        setGitHubReleases(await fetchAllGitHubReleases(controller.signal))
+        const releases = await fetchAllGitHubReleases(controller.signal)
+        setGitHubReleases(releases)
+        cacheReleases(releases, (tag) => versions.some((version) => version.version === tag))
       } catch (error) {
         // Keep the last good GitHub answer; without one, show the site's own counts.
         if (error.name !== 'AbortError' && !usedFallback) {
