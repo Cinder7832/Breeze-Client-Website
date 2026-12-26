@@ -851,7 +851,7 @@ function Footer() {
     <footer className="footer">
       <BreezeLogo />
       <span>{siteConfig.name}</span>
-      <p>© 2026 Devanand Asai. All rights reserved.</p>
+      <p>© {new Date().getFullYear()} Devanand Asai. All rights reserved.</p>
     </footer>
   )
 }

@@ -151,10 +151,6 @@ html.scrollbar-active {
   }
 }
 
-::selection {
-  background: rgba(124, 92, 255, .35);
-}
-
 /* Lucide at the app's stroke weight. */
 svg.lucide {
   stroke-width: 1.75;
